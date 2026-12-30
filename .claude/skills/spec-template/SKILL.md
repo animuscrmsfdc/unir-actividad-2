@@ -27,9 +27,9 @@ Golden rule: **change always enters through the spec, never through the code.**
 
 - Describe **what** the system must do, not **how** to implement it. No code, internal function names or folder structure (unless it is a requirement).
 - What is contract and must be exact: paths, HTTP methods, field names and types, required-ness, default values, constraints, status codes and error bodies.
-- Field names are in `snake_case`, in English and without accents or special characters (`AGENTS.md` rule), and match the JSON exactly.
+- Field names are `snake_case`, without accents or special characters, and match the JSON exactly. They follow `docs/client_request.md` (English, translated from the client's Spanish); never rename them.
 - The client's brief is `docs/client_request.md`; every requirement in it must map to a section, rule or AC of the spec, and anything it does not say is an open question, not an invention.
-- The template examples use generic names: replace them with the project's real domain (`/tasks`, `title`, `priority`…) and with the literal messages the client asks for.
+- The template examples use generic names: replace them with the project's real domain (`/chat`, `message`…) and with the literal messages the client asks for.
 - Use **MUST** for what is mandatory and **MAY** for what is optional. Avoid "should", "usually", "fast", "etc.".
 - Each **acceptance criterion**:
   - has a unique and stable ID: `AC-01`, `AC-02`… (a removed ID is never reused);
@@ -78,7 +78,7 @@ Technologies and persistence fixed by the project (see `AGENTS.md`).
 | `<Entity>Read` | Output | id, name, price, stock |
 
 ### Enums
-Exact values of each enum as they appear in the JSON (see `AGENTS.md`: English, lowercase `snake_case`).
+Exact values of each enum as they appear in the JSON (see `AGENTS.md`: English, lowercase `snake_case`; `N/A` if the API has no enums).
 
 ## 5. API contract
 ### 5.1 `POST /items` — Create item
@@ -105,8 +105,8 @@ Exact values of each enum as they appear in the JSON (see `AGENTS.md`: English, 
 | AC-03 | POST /items · BR-01 | an item with `name="Keyboard"` exists | I send another with `name="Keyboard"` | I get 409 with `{"detail": "Item already exists"}` |
 
 ## 8. Test contract
-- How the app is imported (e.g. `from app.main import app`).
-- How each test is isolated (e.g. `app.storage.reset()` empties the data and resets ids).
+- How the app is imported (e.g. `from main import app`).
+- How each test configures and resets the mocked OpenAI-compatible client.
 
 ## 9. Open questions and assumptions
 | Question | Question to the client | Assumption adopted |
