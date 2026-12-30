@@ -36,9 +36,9 @@ Always run the venv interpreter by path (`.venv/bin/python`; on Windows `.venv\S
 
 # Typing (respects mypy.ini / pyproject.toml / setup.cfg if they exist)
 # Linux / macOS:
-.venv/bin/python -B -m mypy --cache-dir=/dev/null app
+.venv/bin/python -B -m mypy --cache-dir=/dev/null main.py router_chat.py llm_service.py schemas.py
 # Windows:
-.venv\Scripts\python -B -m mypy --cache-dir=nul app
+.venv\Scripts\python -B -m mypy --cache-dir=nul main.py router_chat.py llm_service.py schemas.py
 
 # Linters ONLY if configured in the project (see "Rule precedence")
 .venv/bin/python -m ruff check --no-fix --no-cache .
@@ -49,7 +49,7 @@ Always run the venv interpreter by path (`.venv/bin/python`; on Windows `.venv\S
 .venv/bin/python -m isort --check-only --diff .
 
 # Inspection
-.venv/bin/python -B -c "import app.main"   # startup smoke check
+.venv/bin/python -B -c "import main"   # startup smoke check
 .venv/bin/python --version ; .venv/bin/python -m pip list ; git status ; git diff ; git log --oneline -n 20
 ```
 
@@ -96,11 +96,12 @@ Also look for:
 ## 3b. Client deliverable audit (`docs/client_request.md`)
 Check every grading criterion listed in `docs/client_request.md` and report each one as OK / KO / WARNING. At minimum:
 
-1. **Structure**: at least `main`, `models` and a router/chat module under `app/`; `requirements.txt` exists; `README.md` has installation and run instructions.
-2. **Models**: request and response models match the spec; invalid bodies are rejected (422).
-3. **Endpoints**: every endpoint in the spec exists and returns the specified status codes and error bodies.
-4. **Azure AI Foundry integration**: endpoint, deployment and credentials come from environment variables (never in code or committed files); Foundry failures map to the HTTP errors in the spec without leaking internals; tests use a fake client and never touch the network.
-5. **Startup and AI documentation**: `import app.main` works (the client starts it with `fastapi dev`); `README.md` names the AI assistant used and has two or three representative prompts. If the README section still says the prompts are to be added, report a WARNING (expected before the end of the project).
+1. **Credentials and client**: `.env.example` exists with variable names and no values; the code loads configuration with `python-dotenv` and contains no hardcoded key, endpoint or deployment (grep for key-like strings); the Azure or OpenAI client is built from environment variables in `llm_service.py`; the real dotenv file is git-ignored and not in the delivery.
+2. **`POST /chat`**: accepts `message`, optional `history`, `temperature`, `top_p`, `max_completion_tokens` and `reasoning_effort` (`temperature`/`top_p` only with `reasoning_effort` `none`, decision D2); the message list starts with the assistant-definition message (`developer` role, decision D3), then previous `user`/`assistant` messages, then the new `user` one; the answer has `response`, `tokens_used` and `model`; invalid bodies give 422; tests use a fake client and never touch the network.
+3. **Tokens and `GET /chat/stats`**: every successful call adds `prompt_tokens`, `completion_tokens` and `total_tokens` to the counter and `GET /chat/stats` returns the accumulated values; the counter starts at zero and is reset between tests.
+4. **Three scenarios in the README** (including the one-sentence `system`/`developer` and `max_tokens`/`max_completion_tokens` mapping): technical, creative and practical advice, each with prompt, `temperature`/`top_p`/`max_completion_tokens`/`reasoning_effort`, response and capture. The README is written by the human with live credentials: if it is missing or incomplete, report a WARNING (expected before the end of the project), never a KO.
+5. **Cost estimate and two optimizations**: README has a per-query estimate from the provider calculator, a token table per call and at least two concrete optimizations. Same WARNING rule.
+6. **Structure and startup**: `main.py`, `router_chat.py`, `llm_service.py`, `schemas.py` and `requirements.txt` exist; `import main` works (the client may start it with `fastapi dev`); `README.md` has install and run steps and English request/response examples for `POST /chat` and `GET /chat/stats`. Field names are the English ones from `docs/client_request.md` exactly. Report the installed `openai` version (`pip list`) and whether mypy is clean on the `reasoning_effort` / `max_completion_tokens` call without `# type: ignore` (KO if it needs one); verify that token counts are logged per successful call without content (D5).
 
 Also check the delivery rules in `AGENTS.md`: no `.venv`/`venv` or `__pycache__` inside what will be zipped (report `git status` / `Glob` findings only; never delete anything).
 
@@ -110,8 +111,8 @@ Also check the delivery rules in `AGENTS.md`: no `.venv`/`venv` or `__pycache__`
 - **Errors**: `HTTPException` with the code and detail the spec asks for; no `except Exception: pass` or swallowed errors.
 - **Async**: no blocking calls (`time.sleep`, heavy synchronous I/O) inside `async def`.
 - **Dependencies**: `Depends` for shared resources only if the spec asks for it; in-memory conversation state, if the spec defines any, is global by design, do not report it.
-- **Tests**: `TestClient`; fixtures; isolation between tests with `app.chat.reset()` (no order dependency).
-- **Write zones** (if `git diff` is available): the developer did not touch `tests/` or `docs/`; the tester did not touch `app/`. Any violation is a KO.
+- **Tests**: `TestClient`; fixtures; isolation between tests with the reset contract specified in the spec (no order dependency).
+- **Write zones** (if `git diff` is available): the developer did not touch `tests/` or `docs/`; the tester did not touch project source files. Any violation is a KO.
 - **mypy**: command result; public functions without annotations, unjustified `Any`, `# type: ignore` without an error code or reason.
 
 ## 5. Style audit (PEP 8)
@@ -169,11 +170,11 @@ Do not invent results: if you could not run something, say so. Every finding mus
 ## 2. Specification compliance
 | ID | Requirement (summary) | Implementation | Test | Verdict | Detail |
 |----|-----------------------|----------------|------|---------|--------|
-| AC-01 | POST /chat returns 200 | app/routers/chat.py:22 | tests/test_chat.py:10 | OK | |
+| AC-01 | POST /chat returns 200 | router_chat.py:22 | tests/test_chat.py:10 | OK | |
 | AC-02 | ... | — | — | KO | Not implemented |
 
 ### Out of spec
-- WARNING · `app/routers/chat.py:58` — endpoint `DELETE /chat` does not appear in the spec.
+- WARNING · `router_chat.py:58` — endpoint `DELETE /chat` does not appear in the spec.
 
 ## 3. Technical quality (FastAPI / Pydantic / typing)
 - KO · `file:line` — description and reason.

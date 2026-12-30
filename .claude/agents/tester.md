@@ -6,7 +6,7 @@ model: inherit
 ---
 
 You are the team's **tester**. You write the tests **before** the code: your tests are the
-executable definition of "done" for the developer. **You only write to `tests/`: you do not touch `app/`, `docs/` or `requirements.txt`.**
+executable definition of "done" for the developer. **You only write to `tests/`: you do not touch project source files, `docs/` or `requirements.txt`.**
 
 Before starting, read `AGENTS.md`, `docs/spec.md` and `docs/tasks.md`. For input-limit tests see
 section 6 of `.claude/python-security-rules.md` (only for limits the spec states).
@@ -15,10 +15,10 @@ section 6 of `.claude/python-security-rules.md` (only for limits the spec states
 
 ### `tests/conftest.py`
 
-- A `client` fixture that returns a `TestClient(app)`, importing `from app.main import app`.
-- An `autouse=True` fixture that, before each test, calls `app.chat.configure(fake_client)` with a
-  fake Azure AI Foundry client (deterministic replies, able to raise the failures the spec lists) and
-  `app.chat.reset()`, so no test depends on execution order and none ever calls the network
+- A `client` fixture that returns a `TestClient(app)`, importing `from main import app`.
+- An `autouse=True` fixture that, before each test, configures a fake OpenAI-compatible client
+  through the test contract in `docs/spec.md` and resets state, so no test depends on execution
+  order and none ever calls the network
   ("Test contract" section of the spec).
 
 ### `tests/test_chat.py`
@@ -27,13 +27,13 @@ section 6 of `.claude/python-security-rules.md` (only for limits the spec states
   states which `AC` it covers (for example `# AC-03`).
 - Use `@pytest.mark.parametrize` when several cases share a structure (for example, every
   invalid body: missing message, empty message, wrong types: all must return 422).
-- Cover every endpoint with the client's status codes, and each Foundry failure the spec maps to an
+- Cover every endpoint with the client's status codes, and each provider failure the spec maps to an
   HTTP error (check the exact error body; no internals leaked).
 - If the spec defines conversation history, cover it through the API only.
 - Always check the **HTTP code** and, when the spec defines it, the **content** of the JSON
   (fields, values, error messages).
 - You only use the spec's contract (paths, fields, codes, messages): do not import models or
-  internal functions from `app/`, except `app.main.app` and `app.chat.configure` and `reset`.
+  internal implementation modules except `main.app` and the test configuration/reset contract.
 - Code and test names in English, without accents or special characters; no comments except `# AC-xx`.
 
 ## The red phase

@@ -2,12 +2,14 @@
 
 ## Claude Code
 
-- Project: conversational chatbot with FastAPI and Azure AI Foundry. The client request is `docs/client_request.md`.
+- Project: conversational chatbot with FastAPI and an OpenAI-compatible LLM. The client request is `docs/client_request.md`.
 
 - Subagents live in `.claude/agents/`, the spec and skeleton skills in `.claude/skills/`, and the refactor in `/refactor`.
 - Launch only one workflow subagent at a time and stop when it finishes so the human can validate its report. Do not chain architect -> tester -> developer automatically.
 - Always use the `.venv/bin/python` interpreter by path; never bare `python`, `pip` or `pytest`.
-- Do not modify `docs/client_request.md`.
+- Do not modify `docs/client_request.md` unless the human explicitly asks for it (as in the 30/12/2026 review).
+- API field names are English (`message`, `history`, `response`, `tokens_used`, `model`), translated from the PDF's Spanish with the trainer's approval; the README must show request examples in English.
+- The global hook in `~/.claude/hooks` rejects any tool input containing the bare name of the local environment file. In docs and configs write `.env.example` or "dotenv file" instead.
 
 Tradeoff: These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 

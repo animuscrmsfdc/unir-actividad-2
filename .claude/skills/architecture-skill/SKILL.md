@@ -1,6 +1,6 @@
 ---
 name: architecture-skill
-description: Creates the empty skeleton of a Python/FastAPI project (app/, tests/, chat module with configure and reset) so the tests can import the project and fail on an assertion, not on an ImportError. Use it after generating spec.md and tasks.md, or when asked to create the project folder structure.
+description: Creates the empty skeleton of a Python/FastAPI chatbot project (main, router, LLM service, schemas, tests) so the tests can import the project and fail on an assertion, not on an ImportError. Use it after generating spec.md and tasks.md, or when asked to create the project folder structure.
 ---
 
 # Empty FastAPI skeleton
@@ -11,8 +11,9 @@ with an `ImportError`.
 
 ## Files
 
-- `app/__init__.py`, `app/routers/__init__.py` and `tests/__init__.py`: empty.
-- `app/main.py`:
+- `tests/__init__.py`: empty.
+- `.env.example`: variable names with empty values (Azure and direct OpenAI), as fixed by the spec.
+- `main.py`:
 
 ```python
 from fastapi import FastAPI
@@ -20,7 +21,7 @@ from fastapi import FastAPI
 app = FastAPI(title="...")
 ```
 
-- `app/chat.py`:
+- `llm_service.py` may include only a configure/reset test contract if the spec includes it:
 
 ```python
 def configure(client):
@@ -35,6 +36,6 @@ def reset():
 tests need them and without them they would fail with `AttributeError` instead of an assertion.
 
 Replace `"..."` with the real title of the API. Nothing else: no models, no endpoints, no
-`app/routers/chat.py`, no logic in the `chat.py` functions, no `tests/conftest.py` and no tests
+`router_chat.py`, `schemas.py`, no logic in `llm_service.py`, no `tests/conftest.py` and no tests
 (those belong to the tester and the developer). No type annotations, comments or docstrings
 (`AGENTS.md` rules).
