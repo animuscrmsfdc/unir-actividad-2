@@ -62,3 +62,9 @@ yes, launch the architect with those changes
 
 ## 30/12/2026 16:52
 apply the AGENTS.md changes, then commit the branch to a new PR
+
+## 30/12/2026 17:00
+I comitted env example, now you add .vscode/settings.json to gitignore
+
+## 30/12/2026 17:00
+yes, commit and push to the PR
