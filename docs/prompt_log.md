@@ -44,3 +44,21 @@ create the .venv with python3.13, and run all the steps yourself using my creden
 
 ## 30/12/2026 15:10
 commit and push the current branch, then open a new PR in github
+
+## 30/12/2026 15:12
+run the architect agent using a new branch
+
+## 30/12/2026 16:25
+how flexible is the spec proposed when using other recent LLM that aren't gpt-6-luna? I expect to be able to use this chatbot connected to other modern LLM from openAI at least, but you can ignore older LLM version gpt-4 for example. Review the spec and input parameters and output format to ensure this goal is respected. Include a fallback mechanism or error handler to catch potential issues with LLM versions
+
+## 30/12/2026 16:38
+what average value shall I put in LLM_TIMEOUT_SECONDS in dotenv for this proof of concept?
+
+## 30/12/2026 16:42
+yes LLM_TIMEOUT_SECONDS should fail loudly. The max_completion_tokens should be a parameter that I can define in a config file with other similar parameters to ensure the code doesn't change with a hardcoded value. Is it a good practice? any other recommendation?
+
+## 30/12/2026 16:45
+yes, launch the architect with those changes
+
+## 30/12/2026 16:52
+apply the AGENTS.md changes, then commit the branch to a new PR
