@@ -112,3 +112,12 @@
 - **Results:** 12 calls of a few tokens each (well under 1 USD). SDK type `ReasoningEffort` includes `none` and `xhigh`, so mypy should be clean.
 - **Pending:** Rotate the API key (it appeared in the session); architect validation.
 - **Validation:** Live calls only; no project tests yet.
+
+## 30/12/2026 — Architect: spec, tasks and skeleton (v1.0 to v1.2)
+
+- **Trigger:** Human asked to run the architect on a new branch, then to make the spec work with other recent OpenAI models and to move the tunable limits into configuration.
+- **Who:** Architect agent (three runs); main session logged the prompts and applied the `AGENTS.md` changes the architect proposed.
+- **Changes:** `docs/spec.md` v1.2 and `docs/tasks.md` (10 tasks); skeleton `main.py`, `llm_service.py`, `settings.py`, `tests/__init__.py`; `AGENTS.md` lists `settings.py` in the structure and the mypy command; the human created the environment template file.
+- **Decisions:** wider `reasoning_effort` allowlist; no 422 for `temperature`/`top_p` with a reasoning effort; fallback that retries without an unsupported parameter (BR-13); five tunables (timeout, default and cap of `max_completion_tokens`, default effort, retries) in environment settings validated at startup, invalid values fail loudly (BR-14). 97 active ACs (AC-01 to AC-102; AC-31, AC-33, AC-34, AC-81, AC-82 retired).
+- **Pending:** Human validation of the spec; tester; developer; qa-tester; `/refactor`; README (human, live credentials); `.claude` agent and command files may still list the four-file mypy command.
+- **Validation:** Documentation and stubs only; no tests run.

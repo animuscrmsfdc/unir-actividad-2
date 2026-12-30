@@ -42,7 +42,7 @@ architect -> [human OK] -> tester -> [human OK] -> developer -> [human OK] -> qa
 | Install         | `.venv/bin/python -m pip install -r requirements-dev.txt`      |
 | Start the API   | `.venv/bin/python -m fastapi dev main.py` (/docs)              |
 | Tests           | `.venv/bin/python -m pytest -v` (never bare `pytest`)          |
-| Type check      | `.venv/bin/python -m mypy main.py router_chat.py llm_service.py schemas.py` |
+| Type check      | `.venv/bin/python -m mypy main.py router_chat.py llm_service.py schemas.py settings.py` |
 | Lint            | `.venv/bin/python -m ruff check .` |
 
 ## Project structure
@@ -55,6 +55,7 @@ main.py                    # application startup and router registration
 router_chat.py             # POST /chat and GET /chat/stats
 llm_service.py             # OpenAI or Azure OpenAI client and chat completion call
 schemas.py                 # Pydantic request and response models
+settings.py                # tunable limits read from environment variables (load, SettingsError)
 .env.example               # environment variable template with no real values
 tests/                     # pytest + TestClient tests with the LLM client mocked
 ```
@@ -105,6 +106,6 @@ The code is deliberately "bare"; `/refactor` adds full typing and docs later. Do
 - Add full typing (returns, helpers, `llm_service.py`), `Annotated` with `Query()`/`Path()`,
   `response_model`, and short docstrings on modules, classes and public functions.
 - No behavior change: do not touch routes, status codes, messages or model semantics; do not modify `tests/`.
-- Exit criteria: `pytest` unchanged and mypy clean on `main.py router_chat.py llm_service.py schemas.py`.
+- Exit criteria: `pytest` unchanged and mypy clean on `main.py router_chat.py llm_service.py schemas.py settings.py`.
 - If a change alters behavior, breaks a test or reveals a spec error, do not apply it: report it as
   an "out-of-scope proposal" and resolve it through the normal flow (architect -> tester -> developer).
