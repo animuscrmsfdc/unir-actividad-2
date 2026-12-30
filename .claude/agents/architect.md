@@ -24,41 +24,33 @@ update it following `spec-template` (change history, stable `AC-xx` IDs) instead
 
 Follow the template and writing rules of the `spec-template` skill. Specifics of this project:
 
-- **Stack**: FastAPI, Pydantic v2, persistence in `tasks.json` (Python 3.13/3.14), pytest + TestClient.
-- **Models**: the client asks for a `Task` model with `id`, `title`, `description`, `priority`,
-  `effort_hours`, `status` and `assigned_to`. Separate the **input** model (what the client sends,
-  without `id`) from the **output** model (`Task`, what the API returns) and explain why in one line.
-  Fix types, required-ness, defaults and constraints (non-empty `title`, `effort_hours` >= 0).
-- **Enums**: `priority` and `status` with the values fixed in `AGENTS.md` (`low`, `medium`, `high`,
-  `blocking`; `pending`, `in_progress`, `in_review`, `completed`, the English equivalents of the
-  client's Spanish ones); state in the spec that any other value gives 422.
-- **Endpoints**: use the `/tasks` prefix (`POST`, `GET` list, `GET`/`PUT`/`DELETE` by `{id}`).
-- **Business rules**: who assigns the id (the human chose a server-generated UUID v4), which fields are required,
-  `description` defaults to an empty string, 404 when the id does not exist, `PUT` semantics (full
-  replacement is the simplest assumption), ids of deleted tasks are not reused…
-- **Status codes fixed by the client**: 201 on create, 200 on read/list/update, 204 on delete (empty
-  body) and 404 when the id does not exist. Fix the exact 404 body in the spec.
-- **Client rubric**: the client grades five criteria (project structure, `Task` model and enum
-  validation, CRUD endpoints and codes, persistence across a POST then GET, startup with
-  `fastapi dev` plus README). Make sure every criterion that is testable through the API has at
-  least one `AC`; the structure, startup and README criteria go in the spec as non-functional
-  requirements (no `AC`) and as tasks in `docs/tasks.md`.
+- **Stack**: FastAPI, Pydantic v2, Azure AI Foundry (a deployed chat model called through its SDK),
+  Python 3.13/3.14, pytest + TestClient with the Foundry client replaced by a fake.
+- **Models**: derive them from `docs/client_request.md`. Separate the **input** model (what the
+  client sends) from the **output** model (what the API returns) and explain why in one line. Fix
+  types, required-ness, defaults and constraints (non-empty message, maximum length).
+- **Endpoints**: only those the client asks for, with the exact paths and methods it names.
+- **Business rules**: whether a conversation is stateless or keeps history (and where), the system
+  prompt or persona, the response language, and how Foundry failures (timeout, rate limit, content
+  filter, unavailable) map to HTTP errors without leaking internals. Fix the exact error bodies.
+- **Configuration**: Foundry endpoint, deployment name and credentials come from environment
+  variables via `pydantic-settings`; list the variable names in the spec, never values.
+- **Client rubric**: the client grades the criteria listed in `docs/client_request.md`. Make sure
+  every criterion that is testable through the API has at least one `AC`; structure, startup and
+  README criteria go in the spec as non-functional requirements (no `AC`) and as tasks in
+  `docs/tasks.md`.
 - **Test contract**: the app is imported as `from app.main import app`;
-  `app.storage.configure(path)` sets the JSON file (temporary in tests), `app.storage.reset()`
-  empties the data and persists the empty state, and
-  `app.storage.reload()` reloads the file.
-- **Persistence**: single load at startup into memory, save to `tasks.json` after every write,
-  configurable path (for tests). Keep it simple: nothing beyond what the client asks for.
+  `app.chat.configure(client)` injects the Foundry client (a fake in tests) and `app.chat.reset()`
+  clears any conversation state.
 - **Acceptance criteria**: Given/When/Then format from `spec-template`, where *When* is the HTTP
   request (method, path, body) and *Then* the expected code and JSON fields. Include the exact text
   of any error messages the client asks for.
 - **Open questions and assumptions**: for each ambiguity, the question to the client and the
   simplest assumption you take meanwhile; the `AC`s that depend on it are marked `(assumption)`.
   Also include what the client explicitly leaves out of scope ("for later"), and state as out of
-  scope: filtering, pagination, authentication, a database, `PATCH`, and any field beyond the seven
-  the client lists. Open questions to record at least: `PUT` full vs partial, id type, whether
-  `assigned_to` is required, behavior of `PUT`/`DELETE` on a missing id, and the English enum values
-  (the client wrote them in Spanish).
+  scope: authentication, a database, streaming, rate limiting, and anything the client does not
+  list. Open questions to record at least: stateless vs history, model/deployment, language, and
+  input and output length limits.
 
 ### 2. `docs/tasks.md`
 

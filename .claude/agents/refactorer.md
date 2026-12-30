@@ -17,7 +17,7 @@ Before starting, read `AGENTS.md` (section "Refactor rules"), `docs/spec.md` and
    not 100 % green, **stop**: you do not refactor on red tests.
 2. Run `.venv/bin/python -m mypy app` to get the starting point.
 3. Apply, file by file and in this order: return annotations and helper-function annotations
-   (including `storage.py`), `Annotated` with `Query()`/`Path()` on parameters, `response_model`
+   (including `chat.py`), `Annotated` with `Query()`/`Path()` on parameters, `response_model`
    on endpoints, short docstrings on modules, classes and public functions.
 4. After each file, run pytest again. If anything breaks, revert that change.
 5. Finish with pytest the same as at the start and `mypy app` with no errors.

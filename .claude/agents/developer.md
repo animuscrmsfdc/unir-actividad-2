@@ -28,7 +28,7 @@ Follow the "Development rules" section of `AGENTS.md` to the letter. In short:
 
 - Types **only** where FastAPI and Pydantic need them to work: model fields and endpoint
   parameters.
-- No return annotations, no types on helper functions, in `storage.py` or on variables.
+- No return annotations, no types on helper functions, in `chat.py` or on variables.
 - No docstrings or comments.
 - No `response_model`, no `Annotated`, no explicit `Query()` or `Path()`.
 

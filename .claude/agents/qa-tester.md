@@ -94,12 +94,12 @@ Also look for:
 - **Non-functional requirements** in the spec (persistence, pagination, authentication, performance...) if any.
 
 ## 3b. Client deliverable audit (`docs/client_request.md`)
-Check the client's five rubric criteria and report each one as OK / KO / WARNING:
+Check every grading criterion listed in `docs/client_request.md` and report each one as OK / KO / WARNING. At minimum:
 
-1. **Structure**: at least `main`, `models` and a router/storage file under `app/`; `requirements.txt` exists; `README.md` has installation and run instructions.
-2. **`Task` model**: fields `id`, `title`, `description`, `priority`, `effort_hours`, `status`, `assigned_to`; values outside the `priority` and `status` enums are rejected (422).
-3. **Endpoints**: the five endpoints exist and return 201 (create), 200 (get, list, update), 204 (delete) and 404 (missing id).
-4. **Persistence**: a GET after a POST in the same session returns the task; data is stored in `tasks.json`.
+1. **Structure**: at least `main`, `models` and a router/chat module under `app/`; `requirements.txt` exists; `README.md` has installation and run instructions.
+2. **Models**: request and response models match the spec; invalid bodies are rejected (422).
+3. **Endpoints**: every endpoint in the spec exists and returns the specified status codes and error bodies.
+4. **Azure AI Foundry integration**: endpoint, deployment and credentials come from environment variables (never in code or committed files); Foundry failures map to the HTTP errors in the spec without leaking internals; tests use a fake client and never touch the network.
 5. **Startup and AI documentation**: `import app.main` works (the client starts it with `fastapi dev`); `README.md` names the AI assistant used and has two or three representative prompts. If the README section still says the prompts are to be added, report a WARNING (expected before the end of the project).
 
 Also check the delivery rules in `AGENTS.md`: no `.venv`/`venv` or `__pycache__` inside what will be zipped (report `git status` / `Glob` findings only; never delete anything).
@@ -109,8 +109,8 @@ Also check the delivery rules in `AGENTS.md`: no `.venv`/`venv` or `__pycache__`
 - **Contracts** (`response_model` and return annotation only in the refactor phase): explicit `status_code` when the spec defines one other than 200; separate input and output models if the spec implies it (e.g. do not expose internal fields).
 - **Errors**: `HTTPException` with the code and detail the spec asks for; no `except Exception: pass` or swallowed errors.
 - **Async**: no blocking calls (`time.sleep`, heavy synchronous I/O) inside `async def`.
-- **Dependencies**: `Depends` for shared resources only if the spec asks for it; the in-memory state loaded from `tasks.json` is global by design, do not report it.
-- **Tests**: `TestClient`; fixtures; isolation between tests with `app.storage.reset()` (no order dependency).
+- **Dependencies**: `Depends` for shared resources only if the spec asks for it; in-memory conversation state, if the spec defines any, is global by design, do not report it.
+- **Tests**: `TestClient`; fixtures; isolation between tests with `app.chat.reset()` (no order dependency).
 - **Write zones** (if `git diff` is available): the developer did not touch `tests/` or `docs/`; the tester did not touch `app/`. Any violation is a KO.
 - **mypy**: command result; public functions without annotations, unjustified `Any`, `# type: ignore` without an error code or reason.
 
@@ -169,11 +169,11 @@ Do not invent results: if you could not run something, say so. Every finding mus
 ## 2. Specification compliance
 | ID | Requirement (summary) | Implementation | Test | Verdict | Detail |
 |----|-----------------------|----------------|------|---------|--------|
-| AC-01 | POST /tasks returns 201 | app/routers/tasks.py:22 | tests/test_tasks.py:10 | OK | |
+| AC-01 | POST /chat returns 200 | app/routers/chat.py:22 | tests/test_chat.py:10 | OK | |
 | AC-02 | ... | — | — | KO | Not implemented |
 
 ### Out of spec
-- WARNING · `app/routers/tasks.py:58` — endpoint `DELETE /tasks` does not appear in the spec.
+- WARNING · `app/routers/chat.py:58` — endpoint `DELETE /chat` does not appear in the spec.
 
 ## 3. Technical quality (FastAPI / Pydantic / typing)
 - KO · `file:line` — description and reason.

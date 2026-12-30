@@ -87,14 +87,14 @@ The code is deliberately "bare"; `/refactor` adds full typing and docs later. Do
 
 - Annotations **only** where FastAPI/Pydantic need them: model fields (`title: str = Field(...)`)
   and endpoint parameters (path, query, body).
-- No return annotations, no annotations on helpers, `storage.py` or variables.
+- No return annotations, no annotations on helpers, `chat.py` or variables.
 - No docstrings or explanatory comments.
 - No `response_model`, `Annotated`, or explicit `Query()`/`Path()`.
 - Direct, readable code; no abstractions the spec does not ask for.
 
 ## Refactor rules (refactorer, tests green before and after)
 
-- Add full typing (returns, helpers, `storage.py`), `Annotated` with `Query()`/`Path()`,
+- Add full typing (returns, helpers, `chat.py`), `Annotated` with `Query()`/`Path()`,
   `response_model`, and short docstrings on modules, classes and public functions.
 - No behavior change: do not touch routes, status codes, messages or model semantics; do not modify `tests/`.
 - Exit criteria: `pytest` unchanged and `mypy app` clean.

@@ -29,7 +29,7 @@ Golden rule: **change always enters through the spec, never through the code.**
 - What is contract and must be exact: paths, HTTP methods, field names and types, required-ness, default values, constraints, status codes and error bodies.
 - Field names are in `snake_case`, in English and without accents or special characters (`AGENTS.md` rule), and match the JSON exactly.
 - The client's brief is `docs/client_request.md`; every requirement in it must map to a section, rule or AC of the spec, and anything it does not say is an open question, not an invention.
-- The template examples use generic names: replace them with the project's real domain (`/tasks`, `title`, `priority`…) and with the literal messages the client asks for.
+- The template examples use generic names: replace them with the project's real domain (`/chat`, `message`…) and with the literal messages the client asks for.
 - Use **MUST** for what is mandatory and **MAY** for what is optional. Avoid "should", "usually", "fast", "etc.".
 - Each **acceptance criterion**:
   - has a unique and stable ID: `AC-01`, `AC-02`… (a removed ID is never reused);
@@ -106,7 +106,7 @@ Exact values of each enum as they appear in the JSON (see `AGENTS.md`: English, 
 
 ## 8. Test contract
 - How the app is imported (e.g. `from app.main import app`).
-- How each test is isolated (e.g. `app.storage.reset()` empties the data and resets ids).
+- How each test is isolated (e.g. `app.chat.reset()` clears the conversation state).
 
 ## 9. Open questions and assumptions
 | Question | Question to the client | Assumption adopted |
