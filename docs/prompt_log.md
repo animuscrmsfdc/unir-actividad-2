@@ -68,3 +68,12 @@ I comitted env example, now you add .vscode/settings.json to gitignore
 
 ## 30/12/2026 17:00
 yes, commit and push to the PR
+
+## 30/12/2026 17:19
+run the tester agent in a new branch
+
+## 30/12/2026 17:21
+you re wrong, the PR was already merged: https://github.com/animuscrmsfdc/unir-actividad-2/commit/0a4b5942b5677b17cadc003f00823d8d3e756125
+
+## 30/12/2026 17:24
+yes, commit and open the PR for the tests, nothing else.
